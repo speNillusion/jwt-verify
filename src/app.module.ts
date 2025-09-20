@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { UserModule } from './users/user.module';
-import { PwdGenModule } from './pwdGen/pwd.module';
 import { ConfigModule } from '@nestjs/config';
 import { CoreModule } from './core/core.module';
 import { AppController } from './app.controller';
@@ -16,7 +15,6 @@ import { UserToken } from './users/login/token/user.token';
     ),
     CoreModule,
     UserModule,
-    PwdGenModule
   ],
   controllers: [
     AppController

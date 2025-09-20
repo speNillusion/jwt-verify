@@ -13,7 +13,7 @@ interface IToken {
 }
 
 export class UserToken implements IToken {
-    private readonly TOKEN_EXPIRATION = '1h';
+    private readonly TOKEN_EXPIRATION = '60s';
 
     public async verifyToken(token: string, secretKey: string): Promise<TokenPayload | null> {
         try {

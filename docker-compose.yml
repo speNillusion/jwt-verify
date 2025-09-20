@@ -10,7 +10,7 @@ services:
       DB_PORT: 3306
       DB_USER: root
       DB_PASSWORD: Ejao9924
-      DB_NAME: genpass
+      DB_NAME: jwt
     depends_on:
       - mysql
     networks:
@@ -21,7 +21,7 @@ services:
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: Ejao9924
-      MYSQL_DATABASE: genpass
+      MYSQL_DATABASE: jwt
     ports:
       - "3307:3306"
     networks:

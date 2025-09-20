@@ -19,12 +19,6 @@ import { Cripto } from './users/DTO/dto.cripto';
  */
 @Controller()
 export class AppController {
-    /** Maximum allowed length for generated passwords */
-    private static readonly MAX_PASSWORD_LENGTH = 1000000;
-    /** Default length for generated passwords when no length is specified */
-    private static readonly DEFAULT_PASSWORD_LENGTH = 64;
-    /** Character set used for password generation, including uppercase, lowercase, numbers and special characters */
-    private static readonly ALLOWED_CHARACTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>?/';
     /** Email address with administrative privileges */
     private readonly ADMIN_EMAIL = 'admin@admin.com';
 
@@ -103,59 +97,6 @@ export class AppController {
     }
 
     /**
-     * Generates a secure random password with configurable length.
-     * Requires valid authentication token and user email for verification.
-     * 
-     * @param res - Express response object for sending the HTTP response
-     * @param authHeader - Authorization header containing the JWT token
-     * @param email - Email of the authenticated user requesting password generation
-     * @param length - Optional parameter specifying the desired password length
-     * @returns Promise resolving to a response containing the generated password
-     */
-    @Post('generate')
-    @HttpCode(HttpStatus.OK)
-    async generateSecurePassword(
-        @Res() res: Response,
-        @Headers('authorization') authHeader: string,
-        @Body('email') email: string,
-        @Query('quant') length?: number,
-    ): Promise<Response> {
-        try {
-            await this.validateRequest(authHeader, email, length);
-
-            const password = await this.generatePassword(
-                length || AppController.DEFAULT_PASSWORD_LENGTH,
-            );
-
-            return res.status(HttpStatus.OK).json({
-                statusCode: HttpStatus.OK,
-                passwordGenerated: password,
-            });
-        } catch (error) {
-            return this.handleError(res, error);
-        }
-    }
-
-    /**
-     * Handles GET requests to the password generation endpoint.
-     * This method is implemented to explicitly reject GET requests to the password generation endpoint,
-     * as password generation should be performed using POST with proper authentication.
-     * 
-     * @returns Promise resolving to an error response indicating method not allowed
-     */
-    @Get('generate')
-    @HttpCode(HttpStatus.METHOD_NOT_ALLOWED)
-    async handleGetGenerateRequest(): Promise<object> {
-        return {
-            statusCode: HttpStatus.METHOD_NOT_ALLOWED,
-            response: [
-                'Method not allowed',
-                'GET method is not supported for this route',
-            ],
-        };
-    }
-
-    /**
      * Administrative endpoint to retrieve all users in the system.
      * Restricted to users with administrative privileges.
      * Requires valid authentication token and admin email verification.
@@ -215,60 +156,6 @@ export class AppController {
 
         return { email, password };
     }
-
-    /**
-     * Generates a secure random password with the specified length.
-     * Uses a predefined set of characters including uppercase, lowercase, numbers, and special characters.
-     * 
-     * @param length - The desired length of the password (defaults to DEFAULT_PASSWORD_LENGTH)
-     * @returns Promise resolving to the generated password string
-     */
-    private async generatePassword(
-        length: number = AppController.DEFAULT_PASSWORD_LENGTH,
-    ): Promise<string> {
-        const characters = AppController.ALLOWED_CHARACTERS;
-        const password = Array.from({ length }, () =>
-            characters.charAt(Math.floor(Math.random() * characters.length)),
-        ).join('');
-
-        return password;
-    }
-
-    /**
-     * Validates a password generation request.
-     * Checks if the password length is within allowed limits and verifies the authentication token.
-     * 
-     * @param authHeader - Authorization header containing the JWT token
-     * @param email - Email of the user making the request
-     * @param length - Optional requested password length
-     * @throws Error if validation fails (invalid length or authentication)
-     */
-    private async validateRequest(
-        authHeader: string,
-        email: string,
-        length?: number,
-    ): Promise<void> {
-        if (length && length > AppController.MAX_PASSWORD_LENGTH) {
-            throw {
-                status: HttpStatus.BAD_REQUEST,
-                message: `Maximum password length is ${AppController.MAX_PASSWORD_LENGTH}`,
-            };
-        }
-
-        const token = this.extractToken(authHeader);
-        const encryptedEmail = Cripto.encryptEmail(email);
-        const tokenSecretKey = await this.dbMain.getKey(encryptedEmail);
-
-        const isValid = await this.userToken.verifyToken(token, tokenSecretKey);
-
-        if (!isValid) {
-            throw {
-                status: HttpStatus.UNAUTHORIZED,
-                message: 'Invalid authentication token',
-            };
-        }
-    }
-
     /**
      * Validates an administrative request.
      * Verifies that the request is coming from an authorized admin user with a valid token.
