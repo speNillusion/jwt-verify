@@ -4,25 +4,6 @@ import * as dotenv from 'dotenv';
 dotenv.config();
 
 export class DbCreate {
-  public async createDb(): Promise<void> {
-    try {
-
-      dbConnection.query(
-        `CREATE DATABASE IF NOT EXISTS ${process.env.DB_NAME}`,
-        (err, results) => {
-          if (err) {
-            console.error('Erro ao criar banco de dados:', err.message);
-          } else {
-            console.log(`Banco de dados "${process.env.DB_NAME}" criado ou já existe.`);
-            return results;
-          }
-        }
-      );
-    } catch (err) {
-      console.error('Erro ao criar banco de dados:', err);
-    }
-  }
-
   public async createTable(): Promise<void> {
     try {
 
